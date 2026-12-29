@@ -1,0 +1,182 @@
+/* ============ Estilos básicos ============ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: #f4f5f7;
+  color: #1f2933;
+  line-height: 1.5;
+}
+
+/* La app ocupa el ancho completo en móvil y se centra en pantallas grandes */
+.contenedor {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.titulo {
+  text-align: center;
+  font-size: 1.6rem;
+  margin: 8px 0 24px;
+}
+
+/* Cada sección va dentro de una "tarjeta" blanca */
+.tarjeta {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+/* ============ Racha ============ */
+.racha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.racha-icono {
+  font-size: 2.5rem;
+}
+
+.racha-numero {
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: #ea580c;
+  line-height: 1.1;
+}
+
+.racha-texto {
+  color: #6b7280;
+}
+
+/* La mejor racha es un dato secundario: letra pequeña y gris */
+.racha-mejor {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+/* ============ Total semanal ============ */
+.semana-total {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #ea580c;
+}
+
+/* ============ Formulario ============ */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.campo input {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  background-color: #ffffff;
+}
+
+.campo input:focus {
+  outline: 2px solid #ea580c;
+  outline-offset: 1px;
+  border-color: #ea580c;
+}
+
+.formulario button {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background-color: #ea580c;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.formulario button:hover {
+  background-color: #c2410c;
+}
+
+/* ============ Lista de sesiones ============ */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: #f9fafb;
+  border: 1px solid #eef0f3;
+  border-radius: 10px;
+}
+
+.sesion-info {
+  min-width: 0; /* permite que el texto largo se ajuste */
+}
+
+.sesion-tema {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere; /* los temas muy largos no rompen el diseño */
+}
+
+.sesion-fecha {
+  display: block;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.sesion-minutos {
+  flex-shrink: 0;
+  background-color: #ffedd5;
+  color: #9a3412;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lista-vacia {
+  color: #6b7280;
+  text-align: center;
+  padding: 8px 0;
+  margin: 0;
+}
