@@ -21,8 +21,8 @@ aporte.
 - Constitución en `docs/constitution.md` (6 principios: stack puro, spec manda,
   lógica/DOM separados, verificación con tests + Chrome DevTools, datos del
   usuario intactos, español en todo).
-- GitHub: javivi2000/diario-de-estudio (rama `main`, remoto SSH). Cambios de la
-  spec 001 sin commitear aún.
+- GitHub: javivi2000/diario-de-estudio (rama `main`, remoto SSH). Spec 001
+  commiteada y pusheada (d01bd68 + tooling 291b3be, 29/12/2026).
 
 ## Decisiones (y por qué)
 - Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic.
@@ -47,5 +47,6 @@ aporte.
 - La documentación puede desincronizarse del código; ante la duda, fidarse de `app.js`.
 
 ## Próximos pasos
-- Spec 001 completa (T1–T7). Cambios sin commitear en `main`: esperar la
-  indicación del usuario antes de hacer commit.
+- Spec 001 completa, commiteada y pusheada en `main`. Pendiente opcional:
+  borrar las 14 sesiones de prueba "Racha de 15 dias"
+  (ids 900000000201–900000000214) si el usuario ya no las quiere.
