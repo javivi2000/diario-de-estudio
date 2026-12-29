@@ -12,6 +12,16 @@
   --marcador: #ffe066;     /* acento: resaltador amarillo */
   --marcador-suave: #fff3b0;
   --borde: #e6e1d3;        /* líneas finas, como de lápiz */
+
+  /* Los seis aspectos del mapa de calor (spec 001): dos bordes sin
+     relleno (día futuro y día vacío) y cuatro rellenos de intensidad
+     creciente, del resaltador amarillo al ámbar más oscuro. */
+  --mapa-futuro: #cfc9b8;           /* borde discontinuo */
+  --mapa-vacio: var(--borde);       /* borde fino de lápiz */
+  --mapa-nivel1: var(--marcador-suave); /* 1–30 min */
+  --mapa-nivel2: var(--marcador);       /* 31–60 min */
+  --mapa-nivel3: #f0b429;             /* 61–120 min */
+  --mapa-nivel4: #b45309;             /* más de 120 min */
 }
 
 * {
@@ -113,6 +123,114 @@ body {
   margin: 8px 0 0;
   font-size: 0.95rem;
   color: var(--tinta-suave);
+}
+
+/* ============ Mapa de estudio ============ */
+
+/* El envoltorio permite desplazar el mapa en horizontal si algún día
+   no cupiera (RNR-1); con 375 px cabe entero sin scrollbar. */
+.mapa-scroll {
+  overflow-x: auto;
+}
+
+/* Cuadrícula de 13 columnas (1 de etiquetas + 12 de semanas) y 7
+   filas (lunes a domingo). Cada celda se coloca desde app.js con
+   grid-column/grid-row según su semana y su día. */
+.mapa {
+  display: grid;
+  grid-template-columns: 14px repeat(12, 14px);
+  grid-template-rows: repeat(7, 14px);
+  gap: 3px;
+  width: max-content; /* las columnas no se encogen dentro del scroll */
+}
+
+/* Etiquetas de día (L, M, X, J, V, S, D): letra pequeña y suave */
+.mapa-etiqueta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: var(--tinta-suave);
+}
+
+/* Cada celda del mapa; los seis aspectos viven en las variables
+   --mapa-* de :root (ver arriba). */
+.celda {
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+/* Día aún no ocurrido: celda marcada, sin relleno (RF-1) */
+.celda--futuro {
+  border: 1px dashed var(--mapa-futuro);
+}
+
+/* Día pasado sin sesiones: borde fino, sin relleno (RF-2) */
+.celda--vacio {
+  border: 1px solid var(--mapa-vacio);
+}
+
+/* Días con sesiones: relleno según el nivel de intensidad */
+.celda--nivel1 {
+  background-color: var(--mapa-nivel1);
+}
+
+.celda--nivel2 {
+  background-color: var(--mapa-nivel2);
+}
+
+.celda--nivel3 {
+  background-color: var(--mapa-nivel3);
+}
+
+.celda--nivel4 {
+  background-color: var(--mapa-nivel4);
+}
+
+/* Leyenda bajo la cuadrícula: muestra de color + rango de minutos
+   en español (RF-4). Se ajusta y cabe en una línea en móvil. */
+.mapa-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  color: var(--tinta-suave);
+}
+
+.leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap; /* el rango no se parte en dos líneas */
+}
+
+/* La muestra usa las mismas clases de nivel que las celdas del
+   mapa: mismo color garantizado, sin repetir valores aquí. */
+.leyenda-muestra {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* Aviso del mapa (tooltip): una nota de tinta oscura con texto
+   claro. Lo coloca app.js con position: fixed junto a la celda,
+   sin salirse nunca de la pantalla (RF-3). pointer-events: none
+   para que el aviso no interfiera al pasar el ratón o el dedo. */
+.mapa-aviso {
+  position: fixed;
+  z-index: 10;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: var(--tinta);
+  color: var(--papel);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(34, 48, 74, 0.25);
+  pointer-events: none;
 }
 
 /* ============ Formulario ============ */

@@ -1,56 +1,51 @@
 # MEMORY.md — Diario de Estudio
-Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
+Memoria del proyecto entre sesiones. Breve (~50 líneas): resume o elimina lo que no
 aporte.
+
 ## Estado actual
-- v4 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
-  racha histórica, total de minutos de la semana (lunes a domingo), días estudiados
-  este mes y lista de sesiones.
-- Datos en localStorage.
-- Rediseño visual "cuaderno de estudio" (29/12/2026): papel cálido, tinta
-  azul-negro, acento resaltador amarillo y Georgia para títulos/cifras. Los
-  colores viven en variables `:root` de styles.css; el HTML no cambió.
-- Proyecto en GitHub: github.com/javivi2000/diario-de-estudio (rama `main`,
-  remoto por SSH).
-- Probado end-to-end en Chrome con DevTools (29/12/2026): registrar por formulario
-  hoy/ayer/anteayer → racha 3, mejor racha 3, semana "1 h 15 min" (el domingo 27
-  cuenta en la semana anterior, correcto), mes "3 días", 0 errores de consola y
-  layout a 375px sin desbordes.
-- Constitución del proyecto en `docs/constitution.md` (29/12/2026, revisada el
-  mismo día y aprobada): 6 principios innegociables (stack puro, spec manda con
-  specs en `specs/NNN-nombre/`, lógica/DOM separados, verificación con
-  `node --test` + Chrome DevTools sin dependencias, datos del usuario intactos,
-  español en todo). Máximo 15 líneas: al editarlo, contar las líneas.
-- Spec `specs/001-heat-map/spec.md` (29/12/2026): mapa de calor de 12 semanas,
-  umbrales fijos (1–30/31–60/61–120/>120), columnas = semanas (lun–dom), días
-  futuros vacíos, solo tooltip informativo. Fuera de alcance: navegar a semanas
-  antiguas, clic filtra lista, editar desde el mapa, modo oscuro. Pendiente de
-  aprobación del usuario.
+- App funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
+  racha, total semanal (lun–dom), días del mes y lista. Datos en localStorage
+  (`diarioDeEstudio.sesiones`), todo al vuelo. Estilo "cuaderno de estudio":
+  colores en variables `:root` de styles.css.
+- Spec 001 `specs/001-heat-map/` **implementada** (29/12/2026): mapa de calor de
+  12 semanas, umbrales fijos (1–30/31–60/61–120/>120 min), seis aspectos visuales,
+  tooltip solo informativo. Lógica pura en `logica.js` + tests en
+  `tests/mapa.test.js` (12 casos, verde). Tareas T1–T7 todas hechas; detalle en
+  `specs/001-heat-map/tasks.md`.
+- Mapa: cuadrícula pintada por `pintarMapa()`; tooltip con eventos delegados en
+  `#mapaCalor` (`position: fixed` dentro del viewport, futuros son no-op);
+  leyenda estática `p.mapa-leyenda` que reutiliza las clases `.celda--nivel1…4`
+  (D7: los colores nunca se desincronizan). Validación final con Chrome
+  DevTools: seis aspectos distinguibles en 375 px sin overflow, consola limpia y
+  registrar → el mapa se actualiza sin recargar.
+- Constitución en `docs/constitution.md` (6 principios: stack puro, spec manda,
+  lógica/DOM separados, verificación con tests + Chrome DevTools, datos del
+  usuario intactos, español en todo).
+- GitHub: javivi2000/diario-de-estudio (rama `main`, remoto SSH). Cambios de la
+  spec 001 sin commitear aún.
+
 ## Decisiones (y por qué)
 - Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic.
-- Fecha editable en el formulario: permite registrar días pasados y ver la racha crecer.
-- La mejor racha se deriva de las sesiones y se calcula al vuelo, no se guarda:
-  sin migraciones ni riesgo de perder datos si cambia el formato.
-- El total semanal (lunes a domingo) sigue la misma idea: se recalcula en cada pintado
-  y nunca se guarda.
-- Los días del mes (desde el día 1 hasta hoy) usan el mismo patrón: se derivan de
-  `sesiones` con el prefijo "AAAA-MM" de hoy y se recalculan en cada pintado.
-- Git se conecta por SSH, no por HTTPS: el Smart App Control de Windows bloquea
-  `git-remote-https.exe` (DLL sin la firma exigida). Clave en
-  `~/.ssh/github_javivi2000` y config en `~/.ssh/config`.
+- La mejor racha, el total semanal y los días del mes se derivan de `sesiones` y
+  se calculan al vuelo, nunca se guarda: sin migraciones ni riesgo de perder datos.
+- El tooltip es un div propio (no `title`) con eventos delegados en el contenedor
+  del mapa: estilo, control táctil y un solo listener para 84 celdas (D2/D3/D5).
+- Git por SSH, no HTTPS: el Smart App Control de Windows bloquea
+  `git-remote-https.exe`. Clave en `~/.ssh/github_javivi2000`.
+- El caso 4 del plan de tests decía "35 → nivel1" pero la spec manda 31–60 →
+  nivel 2; el test sigue a la spec (la spec manda).
+
 ## Equipo
-- Node.js v26.15.1 (LTS) + npm/npx 11.21.3 instalados el 29/12/2026 en
-  `C:\Program Files\nodejs` (instalación global, NO añade dependencias al
-  proyecto, que sigue sin npm ni build).
-- Ejecución de PowerShell: `RemoteSigned` en CurrentUser (necesario para que
-  los shims .ps1 de npm/npx funcionen).
+- Node.js v26.15.1 (LTS) global; PowerShell `RemoteSigned` (CurrentUser).
+- Tests: `node --test` desde la raíz del repo (sin package.json, .js = CommonJS;
+  `logica.js` tiene guard CommonJS para ser importable sin DOM).
 
 ## Aprendizajes y errores a evitar
-- El `cscript //E:JScript` de Windows es muy viejo: no entiende `Set`, `const`,
-  flechas, ni métodos como `filter`/`indexOf`/`sort` en arrays. Para probar lógica
-  hay que reescribirla en ES5 puro.
-- La documentación se puede desincronizar del código: la clave y los campos de
-  localStorage de `AGENTS.md` estaban mal (decían `diario-estudio-sesiones` y campos
-  en inglés). Corregido el 29/12/2026; ante la duda, fidarse de `app.js`.
-## Próximos pasos
-- (vacío por ahora) 
+- Fechas SIEMPRE locales: nada de `toISOString()` ni `new Date("AAAA-MM-DD")`
+  (desplazan el día por UTC). Comparar fechas como texto "AAAA-MM-DD" es seguro.
+- `cscript //E:JScript` de Windows no entiende ES6: probar lógica con `node --test`.
+- La documentación puede desincronizarse del código; ante la duda, fidarse de `app.js`.
 
+## Próximos pasos
+- Spec 001 completa (T1–T7). Cambios sin commitear en `main`: esperar la
+  indicación del usuario antes de hacer commit.

@@ -21,6 +21,8 @@ const totalSemana = document.getElementById("totalSemana");
 const numeroDiasMes = document.getElementById("numeroDiasMes");
 const textoDiasMes = document.getElementById("textoDiasMes");
 const listaSesiones = document.getElementById("listaSesiones");
+const mapaCalor = document.getElementById("mapaCalor");
+const mapaAviso = document.getElementById("mapaAviso");
 
 // Aquí vivirá la lista de sesiones al abrir la página.
 // Cada sesión es un objeto con este formato:
@@ -29,22 +31,10 @@ let sesiones = [];
 
 /* ---------- Utilidades de fecha (siempre en fecha local) ---------- */
 
-// Convierte un objeto Date a texto "AAAA-MM-DD" usando la fecha
-// LOCAL del usuario (getFullYear/getMonth/getDate), nunca UTC.
-function aTextoFecha(fecha) {
-  const ano = fecha.getFullYear();
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  return `${ano}-${mes}-${dia}`;
-}
-
-// Hace lo contrario: de "AAAA-MM-DD" a un Date en fecha local.
-// (Si se hiciera con new Date("AAAA-MM-DD") se leería en UTC
-// y podría desplazar el día, por eso se construye a mano.)
-function desdeTextoFecha(texto) {
-  const [ano, mes, dia] = texto.split("-").map(Number);
-  return new Date(ano, mes - 1, dia);
-}
+// aTextoFecha y desdeTextoFecha ahora viven en logica.js
+// (lógica pura compartida con el mapa de calor y sus tests).
+// Se siguen usando aquí porque logica.js se carga antes y los
+// function de un script clásico son globales.
 
 // Devuelve la fecha de hoy como texto "AAAA-MM-DD" (fecha local).
 function hoyEnTexto() {
@@ -150,13 +140,10 @@ function calcularMejorRacha() {
 
 // La semana va de lunes a domingo. Esta función devuelve el lunes
 // de la semana actual como texto "AAAA-MM-DD" (fecha local).
+// El cálculo del lunes vive en logica.js (función lunesDe),
+// compartida con el mapa de calor.
 function lunesDeEstaSemana() {
-  const fecha = new Date();
-  // getDay(): domingo = 0, lunes = 1... Con este cálculo retrocedemos
-  // hasta el lunes (si hoy es lunes, no retrocedemos).
-  const diasHaciaAtras = (fecha.getDay() + 6) % 7;
-  fecha.setDate(fecha.getDate() - diasHaciaAtras);
-  return aTextoFecha(fecha);
+  return aTextoFecha(lunesDe(new Date()));
 }
 
 // Suma los minutos de las sesiones de la semana actual (desde el
@@ -281,10 +268,152 @@ function pintarMes() {
   textoDiasMes.textContent = dias === 1 ? "día" : "días";
 }
 
+// Etiquetas de las filas del mapa, de lunes a domingo.
+// "X" en vez de "M" para miercoles: así no se repite la letra.
+const ETIQUETAS_DIA = ["L", "M", "X", "J", "V", "S", "D"];
+
+// Dibuja el mapa de calor: 7 filas (días) por 12 columnas (semanas).
+// La lógica (qué celda lleva qué color) vive en logica.js; aquí solo
+// se crean los elementos del HTML, igual que pintarLista crea los li.
+function pintarMapa() {
+  // El reloj se consulta una sola vez aquí; la lógica recibe
+  // "hoy" como parámetro y así se puede probar (constitución).
+  const hoy = hoyEnTexto();
+  const mapa = construirMapa(sesiones, hoy);
+  const anioActual = new Date().getFullYear();
+
+  mapaCalor.innerHTML = "";
+
+  // Columna 1: etiquetas de día de la semana (L, M, X, J, V, S, D)
+  for (let dia = 0; dia < ETIQUETAS_DIA.length; dia++) {
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "mapa-etiqueta";
+    etiqueta.textContent = ETIQUETAS_DIA[dia];
+    etiqueta.style.gridColumn = "1";
+    etiqueta.style.gridRow = String(dia + 1);
+    mapaCalor.appendChild(etiqueta);
+  }
+
+  // Columnas 2 a 13: una por semana, con sus 7 celdas de arriba
+  // (lunes) abajo (domingo).
+  for (let semana = 0; semana < mapa.length; semana++) {
+    for (let dia = 0; dia < mapa[semana].length; dia++) {
+      const celda = mapa[semana][dia];
+
+      const elemento = document.createElement("span");
+      elemento.className = "celda celda--" + celda.estado;
+      // Texto del aviso para lectores de pantalla; en días
+      // futuros textoTooltip devuelve "" (sin aviso, RF-3).
+      elemento.setAttribute("aria-label", textoTooltip(celda, anioActual));
+      // Fecha, estado y minutos viajan en el elemento: el tooltip
+      // (T6) los necesitará al señalar la celda.
+      elemento.dataset.fecha = celda.fecha;
+      elemento.dataset.estado = celda.estado;
+      elemento.dataset.minutos = celda.minutos;
+      elemento.style.gridColumn = String(semana + 2); // 1 = etiquetas
+      elemento.style.gridRow = String(dia + 1);
+
+      mapaCalor.appendChild(elemento);
+    }
+  }
+}
+
+/* ---------- Aviso (tooltip) del mapa, RF-3 ---------- */
+
+// Muestra el aviso junto a una celda del mapa. Recibe el elemento
+// de la celda: sus datos (fecha, estado y minutos) viajan en los
+// atributos data-* que pintarMapa escribe en cada una.
+function mostrarAviso(elemento) {
+  // Los días futuros no muestran ningún aviso (RF-3).
+  if (elemento.dataset.estado === "futuro") {
+    return;
+  }
+
+  mapaAviso.textContent = textoTooltip(
+    {
+      fecha: elemento.dataset.fecha,
+      estado: elemento.dataset.estado,
+      minutos: Number(elemento.dataset.minutos),
+    },
+    new Date().getFullYear()
+  );
+  mapaAviso.hidden = false; // ya visible: ahora se puede medir
+
+  // El aviso se coloca con position: fixed usando la posición de la
+  // celda en la pantalla (getBoundingClientRect) y se reajusta para
+  // que nunca se salga del viewport (RF-3, decisión D3 del plan).
+  const rect = elemento.getBoundingClientRect();
+  const aviso = mapaAviso.getBoundingClientRect();
+  const aire = 8; // separación mínima respecto a los bordes
+
+  // Centrado debajo de la celda; si no hay sitio abajo, encima.
+  let top = rect.bottom + aire;
+  if (top + aviso.height > window.innerHeight - aire) {
+    top = rect.top - aviso.height - aire;
+  }
+
+  // Centrado en horizontal y ajuste final a los bordes: el aviso no
+  // se sale de la pantalla sea cual sea la resolución (RF-3).
+  let left = rect.left + rect.width / 2 - aviso.width / 2;
+  left = Math.max(aire, Math.min(left, window.innerWidth - aviso.width - aire));
+  top = Math.max(aire, Math.min(top, window.innerHeight - aviso.height - aire));
+
+  mapaAviso.style.left = `${left}px`;
+  mapaAviso.style.top = `${top}px`;
+}
+
+// Esconde el aviso: cuando el ratón sale del mapa o cuando se toca
+// fuera de él (RF-3).
+function ocultarAviso() {
+  mapaAviso.hidden = true;
+}
+
+// Los eventos del aviso se registran por delegación en #mapaCalor:
+// un solo listener para las 84 celdas (decisión D5 del plan). Como
+// el listener vive en el contenedor, sigue funcionando cuando
+// pintarMapa reconstruye las celdas al guardar una sesión.
+
+// Ratón: al señalar una celda se muestra su aviso.
+mapaCalor.addEventListener("mouseover", (evento) => {
+  const celda = evento.target.closest(".celda");
+  if (celda) {
+    mostrarAviso(celda);
+  }
+});
+
+// Ratón: al salir del mapa se oculta el aviso. Si el ratón pasa de
+// una celda a otra del propio mapa, no se oculta: el mouseover de la
+// nueva celda se encarga de moverlo.
+mapaCalor.addEventListener("mouseout", (evento) => {
+  const destino = evento.relatedTarget;
+  if (destino && mapaCalor.contains(destino)) {
+    return;
+  }
+  ocultarAviso();
+});
+
+// Dedo: tocar una celda muestra el aviso; tocar otra celda lo mueve
+// (RF-3). Tocar una celda no hace ninguna otra acción.
+mapaCalor.addEventListener("touchstart", (evento) => {
+  const celda = evento.target.closest(".celda");
+  if (celda) {
+    mostrarAviso(celda);
+  }
+});
+
+// Dedo: tocar fuera del mapa oculta el aviso (RF-3). Este listener
+// vive en document para alcanzar cualquier otra parte de la página.
+document.addEventListener("touchstart", (evento) => {
+  if (!mapaCalor.contains(evento.target)) {
+    ocultarAviso();
+  }
+});
+
 function pintarTodo() {
   pintarRacha();
   pintarSemana();
   pintarMes();
+  pintarMapa();
   pintarLista();
 }
 

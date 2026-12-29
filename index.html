@@ -31,6 +31,28 @@
       </p>
     </section>
 
+    <!-- Mapa de calor: últimas 12 semanas -->
+    <section class="tarjeta">
+      <h2>Mapa de estudio</h2>
+      <div class="mapa-scroll">
+        <div id="mapaCalor" class="mapa"></div>
+      </div>
+      <!-- Leyenda de los cuatro niveles de intensidad (RF-4).
+           Estática a propósito: los umbrales viven en la spec y en
+           logica.js; esto es solo su reflejo visual (D7 del plan).
+           Las muestras reutilizan las clases de celda del mapa, así
+           que los colores nunca se desincronizan. -->
+      <p class="mapa-leyenda">
+        <span class="leyenda-item"><span class="leyenda-muestra celda--nivel1"></span>1–30 min</span>
+        <span class="leyenda-item"><span class="leyenda-muestra celda--nivel2"></span>31–60 min</span>
+        <span class="leyenda-item"><span class="leyenda-muestra celda--nivel3"></span>61–120 min</span>
+        <span class="leyenda-item"><span class="leyenda-muestra celda--nivel4"></span>más de 120 min</span>
+      </p>
+      <!-- Aviso reutilizable del tooltip: oculto hasta que el
+           ratón o el dedo señalen una celda (RF-3) -->
+      <div id="mapaAviso" class="mapa-aviso" hidden></div>
+    </section>
+
     <!-- Formulario para registrar una sesión -->
     <section class="tarjeta">
       <h2>Nueva sesión</h2>
@@ -58,6 +80,9 @@
     </section>
   </main>
 
+  <!-- logica.js lleva la lógica pura (fechas, mapa); va antes
+       porque app.js usa sus funciones. -->
+  <script src="logica.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
