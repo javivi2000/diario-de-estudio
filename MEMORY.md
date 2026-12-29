@@ -5,6 +5,8 @@ aporte.
 - v3 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
   racha histórica, total de minutos de la semana (lunes a domingo) y lista de sesiones.
 - Datos en localStorage.
+- Proyecto en GitHub: github.com/javivi2000/diario-de-estudio (rama `main`,
+  remoto por SSH).
 ## Decisiones (y por qué)
 - Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic.
 - Fecha editable en el formulario: permite registrar días pasados y ver la racha crecer.
@@ -12,6 +14,9 @@ aporte.
   sin migraciones ni riesgo de perder datos si cambia el formato.
 - El total semanal (lunes a domingo) sigue la misma idea: se recalcula en cada pintado
   y nunca se guarda.
+- Git se conecta por SSH, no por HTTPS: el Smart App Control de Windows bloquea
+  `git-remote-https.exe` (DLL sin la firma exigida). Clave en
+  `~/.ssh/github_javivi2000` y config en `~/.ssh/config`.
 ## Aprendizajes y errores a evitar
 - El `cscript //E:JScript` de Windows es muy viejo: no entiende `Set`, `const`,
   flechas, ni métodos como `filter`/`indexOf`/`sort` en arrays. Para probar lógica
