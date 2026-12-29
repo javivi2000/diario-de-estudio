@@ -41,7 +41,7 @@ pero ayer sí, la racha sigue viva y se cuenta desde ayer.
 - 🚫 Nunca: añadir dependencias, frameworks o un paso de build.
 ✅ Siempre: actualizar `MEMORY.md` al terminar cada tarea.
 ## Verificación
-- No hay tests ni lint. Probar abriendo `index.html` en el navegador.
+- No hay tests automáticos. Después de cada cambio, verifica con el MCP de Chrome DevTools: abre `index.html`, prueba la funcionalidad, revisa la consola y comprueba la vista móvil. 
 - Para empezar de cero: DevTools → Application → Local Storage → borrar la clave
 `diarioDeEstudio.sesiones`. 
 
@@ -54,3 +54,8 @@ porqué) y errores a evitar.
 - Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de
 dejarlo en la memoria.
 - No guardes nunca datos sensibles (claves, tokens, datos personales). 
+
+## Comandos
+- Tests: `node --test`
+## Reglas
+- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código. 

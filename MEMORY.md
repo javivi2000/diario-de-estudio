@@ -11,6 +11,20 @@ aporte.
   colores viven en variables `:root` de styles.css; el HTML no cambió.
 - Proyecto en GitHub: github.com/javivi2000/diario-de-estudio (rama `main`,
   remoto por SSH).
+- Probado end-to-end en Chrome con DevTools (29/12/2026): registrar por formulario
+  hoy/ayer/anteayer → racha 3, mejor racha 3, semana "1 h 15 min" (el domingo 27
+  cuenta en la semana anterior, correcto), mes "3 días", 0 errores de consola y
+  layout a 375px sin desbordes.
+- Constitución del proyecto en `docs/constitution.md` (29/12/2026, revisada el
+  mismo día y aprobada): 6 principios innegociables (stack puro, spec manda con
+  specs en `specs/NNN-nombre/`, lógica/DOM separados, verificación con
+  `node --test` + Chrome DevTools sin dependencias, datos del usuario intactos,
+  español en todo). Máximo 15 líneas: al editarlo, contar las líneas.
+- Spec `specs/001-heat-map/spec.md` (29/12/2026): mapa de calor de 12 semanas,
+  umbrales fijos (1–30/31–60/61–120/>120), columnas = semanas (lun–dom), días
+  futuros vacíos, solo tooltip informativo. Fuera de alcance: navegar a semanas
+  antiguas, clic filtra lista, editar desde el mapa, modo oscuro. Pendiente de
+  aprobación del usuario.
 ## Decisiones (y por qué)
 - Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic.
 - Fecha editable en el formulario: permite registrar días pasados y ver la racha crecer.
