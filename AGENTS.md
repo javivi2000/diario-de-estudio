@@ -28,6 +28,9 @@ pero ayer sí, la racha sigue viva y se cuenta desde ayer.
 - Semana = de lunes a domingo (calendario). El total semanal suma los `minutos` de las
   sesiones desde el lunes de la semana actual hasta hoy; las fechas futuras no suman.
   También se calcula al vuelo, nunca se guarda.
+- Días del mes = días distintos con al menos 1 sesión desde el día 1 del mes actual
+  hasta hoy. Varias sesiones el mismo día cuentan como uno. Las fechas futuras no
+  suman. Se calcula al vuelo, nunca se guarda.
 ## Forma de trabajar
 - Haz solo lo que se pide: no añadas funcionalidades por tu cuenta.
 - Cambios pequeños y enfocados; no reescribas lo que ya funciona.

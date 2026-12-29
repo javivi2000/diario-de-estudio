@@ -2,8 +2,9 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 ## Estado actual
-- v3 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
-  racha histórica, total de minutos de la semana (lunes a domingo) y lista de sesiones.
+- v4 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
+  racha histórica, total de minutos de la semana (lunes a domingo), días estudiados
+  este mes y lista de sesiones.
 - Datos en localStorage.
 - Proyecto en GitHub: github.com/javivi2000/diario-de-estudio (rama `main`,
   remoto por SSH).
@@ -14,6 +15,8 @@ aporte.
   sin migraciones ni riesgo de perder datos si cambia el formato.
 - El total semanal (lunes a domingo) sigue la misma idea: se recalcula en cada pintado
   y nunca se guarda.
+- Los días del mes (desde el día 1 hasta hoy) usan el mismo patrón: se derivan de
+  `sesiones` con el prefijo "AAAA-MM" de hoy y se recalculan en cada pintado.
 - Git se conecta por SSH, no por HTTPS: el Smart App Control de Windows bloquea
   `git-remote-https.exe` (DLL sin la firma exigida). Clave en
   `~/.ssh/github_javivi2000` y config en `~/.ssh/config`.

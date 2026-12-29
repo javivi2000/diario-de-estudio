@@ -77,6 +77,13 @@ body {
   color: #ea580c;
 }
 
+/* Los días del mes son un dato secundario: letra pequeña y gris */
+.mes-dias {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
 /* ============ Formulario ============ */
 .formulario {
   display: flex;

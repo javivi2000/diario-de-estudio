@@ -18,6 +18,8 @@ const textoRacha = document.getElementById("textoRacha");
 const numeroMejorRacha = document.getElementById("numeroMejorRacha");
 const textoMejorRacha = document.getElementById("textoMejorRacha");
 const totalSemana = document.getElementById("totalSemana");
+const numeroDiasMes = document.getElementById("numeroDiasMes");
+const textoDiasMes = document.getElementById("textoDiasMes");
 const listaSesiones = document.getElementById("listaSesiones");
 
 // Aquí vivirá la lista de sesiones al abrir la página.
@@ -188,6 +190,29 @@ function minutosABonito(minutos) {
   return `${textoHoras} ${resto} min`;
 }
 
+/* ---------- Días estudiados este mes ---------- */
+
+// Días estudiados este mes (desde el día 1 del mes actual hasta
+// hoy). Varias sesiones el mismo día cuentan como un solo día y
+// las fechas futuras no cuentan. Se calcula al vuelo: no se
+// guarda nada en localStorage.
+function diasDeEsteMes() {
+  const hoy = hoyEnTexto();
+  // Los 7 primeros caracteres de "AAAA-MM-DD" son el año y el mes,
+  // p. ej. "2026-12". Comparando este prefijo sabemos si una fecha
+  // pertenece al mes actual (lleva el año incluido, así que el
+  // cruce de año también es seguro).
+  const prefijoMes = hoy.slice(0, 7);
+  const dias = new Set();
+  for (const sesion of sesiones) {
+    if (sesion.fecha.slice(0, 7) === prefijoMes && sesion.fecha <= hoy) {
+      // El Set deduplica: varias sesiones el mismo día cuentan una vez.
+      dias.add(sesion.fecha);
+    }
+  }
+  return dias.size;
+}
+
 /* ---------- Pintar la pantalla ---------- */
 
 function pintarRacha() {
@@ -250,9 +275,16 @@ function pintarSemana() {
   totalSemana.textContent = minutosABonito(minutosDeEstaSemana());
 }
 
+function pintarMes() {
+  const dias = diasDeEsteMes();
+  numeroDiasMes.textContent = dias;
+  textoDiasMes.textContent = dias === 1 ? "día" : "días";
+}
+
 function pintarTodo() {
   pintarRacha();
   pintarSemana();
+  pintarMes();
   pintarLista();
 }
 
