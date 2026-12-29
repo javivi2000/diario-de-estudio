@@ -1,4 +1,19 @@
-/* ============ Estilos básicos ============ */
+/* ============ Estilos básicos ============
+   Dirección visual: "cuaderno de estudio".
+   Papel cálido, tinta azul-negro y un único acento
+   amarillo como un resaltador. */
+
+/* Colores del proyecto, en un solo sitio para no repetirlos */
+:root {
+  --papel: #fbfaf4;        /* fondo: papel cálido */
+  --pagina: #ffffff;       /* tarjetas: hoja blanca */
+  --tinta: #22304a;        /* texto principal: tinta azul-negro */
+  --tinta-suave: #5c6675;  /* texto secundario */
+  --marcador: #ffe066;     /* acento: resaltador amarillo */
+  --marcador-suave: #fff3b0;
+  --borde: #e6e1d3;        /* líneas finas, como de lápiz */
+}
+
 * {
   box-sizing: border-box;
 }
@@ -6,8 +21,8 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background-color: #f4f5f7;
-  color: #1f2933;
+  background-color: var(--papel);
+  color: var(--tinta);
   line-height: 1.5;
 }
 
@@ -18,24 +33,34 @@ body {
   padding: 24px 16px 48px;
 }
 
+/* El título usa serif (Georgia, del sistema) para dar aire de diario
+   y lleva una doble línea debajo, como las reglas de un cuaderno */
 .titulo {
-  text-align: center;
-  font-size: 1.6rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.9rem;
+  font-weight: 700;
   margin: 8px 0 24px;
+  padding-bottom: 10px;
+  border-bottom: 4px double var(--tinta);
 }
 
-/* Cada sección va dentro de una "tarjeta" blanca */
+/* Cada sección es una "hoja" del cuaderno: borde fino de lápiz,
+   esquinas poco redondeadas y sombra muy sutil */
 .tarjeta {
-  background-color: #ffffff;
-  border-radius: 16px;
+  background-color: var(--pagina);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
   padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(34, 48, 74, 0.06);
 }
 
 .tarjeta h2 {
+  font-family: Georgia, "Times New Roman", serif;
   margin: 0 0 14px;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--tinta);
 }
 
 /* ============ Racha ============ */
@@ -51,37 +76,43 @@ body {
   font-size: 2.5rem;
 }
 
+/* El número de la racha es EL momento destacado de la página:
+   la franja amarilla simula un texto marcado con resaltador */
 .racha-numero {
-  font-size: 3.5rem;
-  font-weight: 800;
-  color: #ea580c;
-  line-height: 1.1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: var(--tinta);
+  line-height: 1.4;
+  padding: 0 12px;
+  background: linear-gradient(to top, var(--marcador) 38%, transparent 38%);
 }
 
 .racha-texto {
-  color: #6b7280;
+  color: var(--tinta-suave);
 }
 
-/* La mejor racha es un dato secundario: letra pequeña y gris */
+/* La mejor racha es un dato secundario: letra pequeña y tinta suave */
 .racha-mejor {
   margin-top: 8px;
   font-size: 0.95rem;
-  color: #6b7280;
+  color: var(--tinta-suave);
 }
 
 /* ============ Total semanal ============ */
 .semana-total {
+  font-family: Georgia, "Times New Roman", serif;
   margin: 0;
   font-size: 1.8rem;
-  font-weight: 800;
-  color: #ea580c;
+  font-weight: 700;
+  color: var(--tinta);
 }
 
-/* Los días del mes son un dato secundario: letra pequeña y gris */
+/* Los días del mes son un dato secundario: letra pequeña y tinta suave */
 .mes-dias {
   margin: 8px 0 0;
   font-size: 0.95rem;
-  color: #6b7280;
+  color: var(--tinta-suave);
 }
 
 /* ============ Formulario ============ */
@@ -104,25 +135,28 @@ body {
 
 .campo input {
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
+  border: 1px solid #cfc9b8;
+  border-radius: 6px;
   font-size: 1rem;
   font-family: inherit;
-  background-color: #ffffff;
+  background-color: var(--pagina);
+  color: var(--tinta);
 }
 
+/* El foco es visible y con la tinta del cuaderno */
 .campo input:focus {
-  outline: 2px solid #ea580c;
+  outline: 2px solid var(--tinta);
   outline-offset: 1px;
-  border-color: #ea580c;
+  border-color: var(--tinta);
 }
 
+/* El botón es un bloque de tinta: sobrio y fácil de encontrar */
 .formulario button {
   padding: 12px;
   border: none;
-  border-radius: 10px;
-  background-color: #ea580c;
-  color: #ffffff;
+  border-radius: 6px;
+  background-color: var(--tinta);
+  color: var(--papel);
   font-size: 1rem;
   font-weight: 600;
   font-family: inherit;
@@ -130,7 +164,12 @@ body {
 }
 
 .formulario button:hover {
-  background-color: #c2410c;
+  background-color: #1a2538;
+}
+
+.formulario button:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
 }
 
 /* ============ Lista de sesiones ============ */
@@ -149,9 +188,9 @@ body {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background-color: #f9fafb;
-  border: 1px solid #eef0f3;
-  border-radius: 10px;
+  background-color: var(--pagina);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
 }
 
 .sesion-info {
@@ -167,13 +206,14 @@ body {
 .sesion-fecha {
   display: block;
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--tinta-suave);
 }
 
+/* Los minutos parecen una nota anotada al margen: resaltado suave */
 .sesion-minutos {
   flex-shrink: 0;
-  background-color: #ffedd5;
-  color: #9a3412;
+  background-color: var(--marcador-suave);
+  color: var(--tinta);
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.85rem;
@@ -182,7 +222,7 @@ body {
 }
 
 .lista-vacia {
-  color: #6b7280;
+  color: var(--tinta-suave);
   text-align: center;
   padding: 8px 0;
   margin: 0;

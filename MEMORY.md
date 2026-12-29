@@ -6,6 +6,9 @@ aporte.
   racha histórica, total de minutos de la semana (lunes a domingo), días estudiados
   este mes y lista de sesiones.
 - Datos en localStorage.
+- Rediseño visual "cuaderno de estudio" (29/12/2026): papel cálido, tinta
+  azul-negro, acento resaltador amarillo y Georgia para títulos/cifras. Los
+  colores viven en variables `:root` de styles.css; el HTML no cambió.
 - Proyecto en GitHub: github.com/javivi2000/diario-de-estudio (rama `main`,
   remoto por SSH).
 ## Decisiones (y por qué)
@@ -20,6 +23,13 @@ aporte.
 - Git se conecta por SSH, no por HTTPS: el Smart App Control de Windows bloquea
   `git-remote-https.exe` (DLL sin la firma exigida). Clave en
   `~/.ssh/github_javivi2000` y config en `~/.ssh/config`.
+## Equipo
+- Node.js v26.15.1 (LTS) + npm/npx 11.21.3 instalados el 29/12/2026 en
+  `C:\Program Files\nodejs` (instalación global, NO añade dependencias al
+  proyecto, que sigue sin npm ni build).
+- Ejecución de PowerShell: `RemoteSigned` en CurrentUser (necesario para que
+  los shims .ps1 de npm/npx funcionen).
+
 ## Aprendizajes y errores a evitar
 - El `cscript //E:JScript` de Windows es muy viejo: no entiende `Set`, `const`,
   flechas, ni métodos como `filter`/`indexOf`/`sort` en arrays. Para probar lógica
