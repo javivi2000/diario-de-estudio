@@ -8,6 +8,10 @@
 // Clave con la que se guardan los datos en localStorage
 const CLAVE_ALMACEN = "diarioDeEstudio.sesiones";
 
+// Clave propia del objetivo semanal (spec 002, RF-3). Aquí NUNCA se
+// toca diarioDeEstudio.sesiones: las sesiones son un dato sagrado.
+const CLAVE_OBJETIVO = "diarioDeEstudio.objetivo";
+
 // Referencias a los elementos del HTML
 const formulario = document.getElementById("formularioSesion");
 const campoFecha = document.getElementById("fecha");
@@ -24,10 +28,25 @@ const listaSesiones = document.getElementById("listaSesiones");
 const mapaCalor = document.getElementById("mapaCalor");
 const mapaAviso = document.getElementById("mapaAviso");
 
+// Referencias de la zona de objetivo semanal (spec 002, T6)
+const objetivoProgreso = document.getElementById("objetivoProgreso");
+const barraProgreso = document.querySelector(".barra-progreso");
+const barraRelleno = document.getElementById("barraRelleno");
+const objetivoFelicitacion = document.getElementById("objetivoFelicitacion");
+const objetivoAyuda = document.getElementById("objetivoAyuda");
+const formularioObjetivo = document.getElementById("formularioObjetivo");
+const campoObjetivo = document.getElementById("campoObjetivo");
+const objetivoError = document.getElementById("objetivoError");
+
 // Aquí vivirá la lista de sesiones al abrir la página.
 // Cada sesión es un objeto con este formato:
 // { id: 1234567890, fecha: "2026-12-29", tema: "Matemáticas", minutos: 45 }
 let sesiones = [];
+
+// Objetivo semanal en minutos (spec 002, RF-3). null = "sin objetivo"
+// (estado inicial). Se rellena al arrancar con cargarObjetivo(); si
+// localStorage falla, la app sigue funcionando solo con la memoria (CL-9).
+let objetivo = null;
 
 /* ---------- Utilidades de fecha (siempre en fecha local) ---------- */
 
@@ -67,6 +86,37 @@ function cargarSesiones() {
 // Convierte la lista a texto y la guarda en localStorage.
 function guardarSesiones() {
   localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(sesiones));
+}
+
+// Lee el objetivo semanal guardado (spec 002, RF-3). La validación
+// vive en logica.js (objetivoEsValido); aquí solo se lee y se delega.
+// Si no hay nada guardado o el valor está corrupto ("abc", 0, 30.5,
+// JSON roto...), devuelve null para comportarse como "sin objetivo"
+// sin errores en consola (CL-7, decisión D6 del plan). Nunca lanza:
+// si localStorage no está disponible, la app sigue en memoria (CL-9).
+function cargarObjetivo() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_OBJETIVO);
+    if (guardado === null) {
+      return null; // clave ausente → "sin objetivo"
+    }
+    const valor = Number(guardado);
+    return objetivoEsValido(valor) ? valor : null;
+  } catch {
+    return null;
+  }
+}
+
+// Guarda el objetivo semanal en su propia clave (spec 002, RF-3).
+// Si localStorage falla (p. ej. navegación privada), no se hace nada:
+// el valor sigue en memoria durante la sesión y no hay errores graves
+// (CL-9, decisión D7 del plan). Nunca toca diarioDeEstudio.sesiones.
+function guardarObjetivo(valor) {
+  try {
+    localStorage.setItem(CLAVE_OBJETIVO, String(valor));
+  } catch {
+    // Sin almacenamiento no hay nada que guardar; seguimos en memoria.
+  }
 }
 
 /* ---------- Cálculo de la racha ---------- */
@@ -268,6 +318,47 @@ function pintarMes() {
   textoDiasMes.textContent = dias === 1 ? "día" : "días";
 }
 
+// Objetivo semanal: pinta el progreso, la barra y los mensajes
+// (spec 002, T6). Los cálculos viven en logica.js; aquí solo se
+// leen sus resultados y se escriben en el DOM. La zona nunca se
+// oculta entera: si no hay objetivo se ve la ayuda (RF-4).
+function pintarObjetivo() {
+  const minutosHechos = minutosDeEstaSemana();
+
+  if (objetivo === null) {
+    // Sin objetivo: solo se muestra el mensaje de ayuda; el
+    // progreso, la barra, la felicitación y el error quedan
+    // ocultos y el campo de edición se deja vacío (RF-2).
+    objetivoAyuda.hidden = false;
+    objetivoProgreso.hidden = true;
+    barraProgreso.hidden = true;
+    objetivoFelicitacion.hidden = true;
+    objetivoError.hidden = true;
+    campoObjetivo.value = "";
+    return;
+  }
+
+  // Con objetivo: texto de progreso y barra proporcionales.
+  objetivoAyuda.hidden = true;
+  objetivoProgreso.hidden = false;
+  barraProgreso.hidden = false;
+
+  objetivoProgreso.textContent = progresoTexto(minutosHechos, objetivo);
+
+  // La barra se topea en 100 % visual; el texto puede dar más
+  // (CL-4, decisión D4 del plan).
+  const porcentaje = porcentajeDeProgreso(minutosHechos, objetivo);
+  barraRelleno.style.width = Math.min(porcentaje, 100) + "%";
+
+  // La felicitación solo mientras se cumple el objetivo (RF-5):
+  // en semanas nuevas el mensaje desaparece solo, sin código extra.
+  objetivoFelicitacion.hidden = !objetivoCumplido(minutosHechos, objetivo);
+
+  // El campo de edición se rellena con el objetivo actual: se
+  // puede cambiar (RF-2) pero no hay forma de borrarlo.
+  campoObjetivo.value = objetivo;
+}
+
 // Etiquetas de las filas del mapa, de lunes a domingo.
 // "X" en vez de "M" para miercoles: así no se repite la letra.
 const ETIQUETAS_DIA = ["L", "M", "X", "J", "V", "S", "D"];
@@ -412,6 +503,7 @@ document.addEventListener("touchstart", (evento) => {
 function pintarTodo() {
   pintarRacha();
   pintarSemana();
+  pintarObjetivo();
   pintarMes();
   pintarMapa();
   pintarLista();
@@ -448,9 +540,35 @@ formulario.addEventListener("submit", (evento) => {
   campoTema.focus();
 });
 
+/* ---------- Fijar o cambiar el objetivo semanal ---------- */
+
+// Submit de #formularioObjetivo (spec 002, RF-1 y RF-2). La
+// validación vive en logica.js (objetivoEsValido); aquí solo se
+// lee el campo, se delega y se guarda. Si el valor no es válido,
+// se muestra un error en español y el objetivo anterior se queda
+// intacto (RF-2: no hay forma de borrar el objetivo).
+formularioObjetivo.addEventListener("submit", (evento) => {
+  evento.preventDefault(); // que el formulario no recargue la página
+
+  const valor = parseInt(campoObjetivo.value, 10);
+
+  if (!objetivoEsValido(valor)) {
+    objetivoError.textContent =
+      "El objetivo debe ser un número entero entre 1 y 10080 minutos.";
+    objetivoError.hidden = false;
+    return; // el objetivo anterior no se toca (RF-2)
+  }
+
+  objetivo = valor;
+  guardarObjetivo(objetivo); // RF-3; si localStorage falla, sigue en memoria
+  objetivoError.hidden = true;
+  pintarTodo(); // progreso y mensajes al instante (RNR-2)
+});
+
 /* ---------- Arranque ---------- */
 
 sesiones = cargarSesiones();
+objetivo = cargarObjetivo(); // objetivo semanal (null = "sin objetivo")
 
 // La fecha del formulario empieza en hoy y no admite fechas futuras
 campoFecha.value = hoyEnTexto();

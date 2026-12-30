@@ -3,50 +3,46 @@ Memoria del proyecto entre sesiones. Breve (~50 líneas): resume o elimina lo qu
 aporte.
 
 ## Estado actual
-- App funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor
-  racha, total semanal (lun–dom), días del mes y lista. Datos en localStorage
-  (`diarioDeEstudio.sesiones`), todo al vuelo. Estilo "cuaderno de estudio":
-  colores en variables `:root` de styles.css.
+- App funcionando: sesiones, racha actual/mejor, total semanal (lun–dom), días del
+  mes, mapa de calor y objetivo semanal. Datos en localStorage, derivados al vuelo.
+  Estilo "cuaderno de estudio" (variables `:root` de styles.css).
 - Spec 001 `specs/001-heat-map/` **implementada** (29/12/2026): mapa de calor de
-  12 semanas, umbrales fijos (1–30/31–60/61–120/>120 min), seis aspectos visuales,
-  tooltip solo informativo. Lógica pura en `logica.js` + tests en
-  `tests/mapa.test.js` (12 casos, verde). Tareas T1–T7 todas hechas; detalle en
-  `specs/001-heat-map/tasks.md`.
-- Mapa: cuadrícula pintada por `pintarMapa()`; tooltip con eventos delegados en
-  `#mapaCalor` (`position: fixed` dentro del viewport, futuros son no-op);
-  leyenda estática `p.mapa-leyenda` que reutiliza las clases `.celda--nivel1…4`
-  (D7: los colores nunca se desincronizan). Validación final con Chrome
-  DevTools: seis aspectos distinguibles en 375 px sin overflow, consola limpia y
-  registrar → el mapa se actualiza sin recargar.
-- Constitución en `docs/constitution.md` (6 principios: stack puro, spec manda,
-  lógica/DOM separados, verificación con tests + Chrome DevTools, datos del
-  usuario intactos, español en todo).
-- GitHub: javivi2000/diario-de-estudio (rama `main`, remoto SSH). Spec 001
-  commiteada y pusheada (d01bd68 + tooling 291b3be, 29/12/2026).
+  12 semanas. Commiteada y pusheada.
+- Spec 002 `specs/002-objetivo-semanal/` **implementada, verificada y APROBADA
+  por QA** (T1–T9, validación RF por RF del revisor, 30/12/2026): objetivo
+  semanal en la tarjeta "Esta semana" (progreso texto + barra, felicitación al
+  cumplir). Commiteada y pusheada en `main`.
+- Claves localStorage: `diarioDeEstudio.sesiones` y `diarioDeEstudio.objetivo`
+  (entero 1–10080 min, opcional; ausente o corrupto → "sin objetivo" sin errores).
+- Constitución en `docs/constitution.md`. GitHub: javivi2000/diario-de-estudio
+  (rama `main`, remoto SSH).
 
-## Decisiones (y por qué)
-- Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic.
-- La mejor racha, el total semanal y los días del mes se derivan de `sesiones` y
-  se calculan al vuelo, nunca se guarda: sin migraciones ni riesgo de perder datos.
-- El tooltip es un div propio (no `title`) con eventos delegados en el contenedor
-  del mapa: estilo, control táctil y un solo listener para 84 celdas (D2/D3/D5).
-- Git por SSH, no HTTPS: el Smart App Control de Windows bloquea
-  `git-remote-https.exe`. Clave en `~/.ssh/github_javivi2000`.
-- El caso 4 del plan de tests decía "35 → nivel1" pero la spec manda 31–60 →
-  nivel 2; el test sigue a la spec (la spec manda).
+## Decisiones de la spec 002 (plan.md, D1–D7, con su porqué)
+- D1. Lógica del objetivo en `logica.js` existente: reutiliza su guard CommonJS.
+- D2. Reutilizar `minutosDeEstaSemana()` de `app.js` sin moverlo: una sola definición.
+- D3. Edición con miniformulario en la tarjeta (no modal ni prompt): menos código.
+- D4. Barra `div` con ancho en % topado a 100 % visual: `<progress>` no estiliza bien.
+- D5. Actualización instantánea con `pintarTodo()`: recargar rompería RNR-2.
+- D6. Valor corrupto → "sin objetivo" silencioso: un error al arrancar molestaría.
+- D7. `try/catch` al leer/guardar: almacenamiento caído no rompe la app.
 
-## Equipo
-- Node.js v26.15.1 (LTS) global; PowerShell `RemoteSigned` (CurrentUser).
-- Tests: `node --test` desde la raíz del repo (sin package.json, .js = CommonJS;
-  `logica.js` tiene guard CommonJS para ser importable sin DOM).
+## Verificación y equipo
+- Lógica: `node --test` desde la raíz → 18/18 verde (mapa + objetivo).
+- App: MCP de Chrome DevTools — flujo completo, recarga y cierre-apertura
+  (persistencia), valor corrupto → "sin objetivo", escritorio y móvil 375 px,
+  consola limpia.
+- Node.js v26.15.1 (LTS) global; PowerShell RemoteSigned. Sin package.json;
+  `.js` = CommonJS y `logica.js` tiene guard CommonJS.
 
 ## Aprendizajes y errores a evitar
 - Fechas SIEMPRE locales: nada de `toISOString()` ni `new Date("AAAA-MM-DD")`
-  (desplazan el día por UTC). Comparar fechas como texto "AAAA-MM-DD" es seguro.
-- `cscript //E:JScript` de Windows no entiende ES6: probar lógica con `node --test`.
-- La documentación puede desincronizarse del código; ante la duda, fidarse de `app.js`.
+  (UTC desplaza el día). Comparar fechas como texto "AAAA-MM-DD" es seguro.
+- La lógica del objetivo no toca `diarioDeEstudio.sesiones`: clave separada y
+  validación con `objetivoEsValido` antes de adoptar.
+- No marcar tareas ni MEMORY como "hechas" antes de implementarlas.
+- La documentación puede desincronizarse; ante la duda, fidarse de `app.js`.
 
-## Próximos pasos
-- Spec 001 completa, commiteada y pusheada en `main`. Pendiente opcional:
-  borrar las 14 sesiones de prueba "Racha de 15 dias"
-  (ids 900000000201–900000000214) si el usuario ya no las quiere.
+## Pendientes opcionales
+- Borrar las 14 sesiones de prueba "Racha de 15 dias" (ids
+  900000000201–900000000214) si el usuario ya no las quiere.
+- Extraer la lógica de racha a `logica.js` con tests (hoy vive en `app.js`).

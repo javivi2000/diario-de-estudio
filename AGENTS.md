@@ -16,6 +16,10 @@ programar.
 tema, minutos }`.
 - Si cambias la forma de los datos, mantén compatibilidad con lo ya guardado o el usuario
 perderá sus sesiones.
+- localStorage, clave `diarioDeEstudio.objetivo`: objetivo semanal en minutos; entero
+entre 1 y 10080 inclusive. Es opcional.
+- Es una clave independiente de `diarioDeEstudio.sesiones`: NUNCA se borra junto a las
+sesiones. Si falta o está corrupta, la app arranca en estado "sin objetivo" sin errores.
 ## Fechas y racha (fácil equivocarse)
 - Trabaja siempre con la fecha local del usuario. Nunca uses `toISOString()` ni `new
 Date("AAAA-MM-DD")`: se interpretan en UTC y desplazan el día.
@@ -41,9 +45,13 @@ pero ayer sí, la racha sigue viva y se cuenta desde ayer.
 - 🚫 Nunca: añadir dependencias, frameworks o un paso de build.
 ✅ Siempre: actualizar `MEMORY.md` al terminar cada tarea.
 ## Verificación
-- No hay tests automáticos. Después de cada cambio, verifica con el MCP de Chrome DevTools: abre `index.html`, prueba la funcionalidad, revisa la consola y comprueba la vista móvil. 
+- Hay tests automáticos en `tests/` (`mapa.test.js` y `objetivo.test.js`):
+  ejecuta `node --test` desde la raíz del repo; actualmente 18 pruebas en verde.
+- Después de cada cambio, verifica también con el MCP de Chrome DevTools: abre
+  `index.html`, prueba la funcionalidad, revisa la consola y comprueba la vista
+  móvil.
 - Para empezar de cero: DevTools → Application → Local Storage → borrar la clave
-`diarioDeEstudio.sesiones`. 
+  `diarioDeEstudio.sesiones`.
 
 ## Memoria
 - Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones

@@ -13,6 +13,13 @@
   --marcador-suave: #fff3b0;
   --borde: #e6e1d3;        /* líneas finas, como de lápiz */
 
+  /* Colores de la zona de objetivo semanal (spec 002): pista y
+     relleno de la barra de progreso, éxito y error. */
+  --barra-fondo: #efe9da;   /* pista: papel un poco más oscuro */
+  --barra-relleno: #f0b429; /* relleno: ámbar cálido del resaltador */
+  --exito: #2e6e4e;         /* éxito: verde sobrio, como tinta verde */
+  --error: #a63c2a;         /* error: ladrillo suave sobre papel */
+
   /* Los seis aspectos del mapa de calor (spec 001): dos bordes sin
      relleno (día futuro y día vacío) y cuatro rellenos de intensidad
      creciente, del resaltador amarillo al ámbar más oscuro. */
@@ -123,6 +130,78 @@ body {
   margin: 8px 0 0;
   font-size: 0.95rem;
   color: var(--tinta-suave);
+}
+
+/* ============ Objetivo semanal (spec 002) ============ */
+
+/* La zona vive dentro de la tarjeta "Esta semana" y ocupa todo su
+   ancho: sin anchos fijos para que el texto y la barra quepan en
+   móvil (375 px) incluso con el objetivo máximo (RNR-1, CL-10).
+   Los elementos que arrancan ocultos usan el atributo `hidden`; el
+   navegador ya les quita el espacio, así que aquí no se fija
+   `display` en ninguno de ellos. */
+#objetivoZona {
+  margin-top: 14px;
+  width: 100%;
+}
+
+/* Texto de progreso ("60 de 100 min · 60 %"): tinta fuerte y
+   negrita para leerlo de un vistazo; se ajusta en los saltos de
+   línea normales, sin cortes forzados. */
+#objetivoProgreso {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* Barra de progreso: pista suave de ancho completo con borde fino
+   de lápiz y relleno ámbar. El ancho lo fija app.js en porcentaje
+   (topado a 100 % visual) y la transición corta suaviza los
+   cambios al registrar sesiones o cambiar el objetivo. */
+.barra-progreso {
+  height: 12px;
+  margin: 0 0 10px;
+  background-color: var(--barra-fondo);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  overflow: hidden; /* el relleno no se sale de las esquinas */
+}
+
+.barra-relleno {
+  width: 0; /* app.js lo fija en %; este valor es la red de seguridad */
+  height: 100%;
+  background-color: var(--barra-relleno);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Felicitación al cumplir el objetivo (RF-5): aspecto de éxito
+   sobrio, tinta verde y una palomilla discreta. */
+#objetivoFelicitacion {
+  margin: 0 0 12px;
+  color: var(--exito);
+  font-weight: 600;
+}
+
+#objetivoFelicitacion::before {
+  content: "✓ ";
+}
+
+/* Ayuda cuando aún no hay objetivo (RF-4): nota al margen, en
+   tono secundario. */
+#objetivoAyuda {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+}
+
+/* Mensaje de error de validación (RF-1, RF-2): rojo ladrillo
+   suave, legible sobre la hoja blanca. */
+#objetivoError {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--error);
 }
 
 /* ============ Mapa de estudio ============ */

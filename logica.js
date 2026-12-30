@@ -186,6 +186,54 @@ function textoTooltip(celda, anioActual) {
   return partes + ": " + celda.minutos + " min";
 }
 
+// Valida el objetivo semanal (spec 002, RF-1): true solo si el
+// valor es un entero entre 1 y 10080 minutos (una semana entera),
+// ambos inclusive (CL-10). Acepta strings porque el valor llega de
+// un input o de localStorage, y los convierte con Number ("" → 0,
+// "abc" → NaN). Cualquier basura devuelve false sin lanzar
+// errores: decimales, cero, negativos, fuera de rango, null,
+// undefined u objetos (CL-7).
+function objetivoEsValido(valor) {
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero >= 1 && numero <= 10080;
+}
+
+// Porcentaje del objetivo semanal completado (spec 002, RF-4):
+// minutos hechos entre objetivo, redondeado a entero. Puede pasar
+// de 100 al superarlo (CL-4). Defensivo: si el objetivo no es un
+// entero mayor o igual que 1, devuelve 0 sin lanzar errores (la app
+// valida el objetivo antes con objetivoEsValido, pero la función
+// nunca debe romperse).
+function porcentajeDeProgreso(minutosHechos, objetivo) {
+  if (!Number.isInteger(objetivo) || objetivo < 1) {
+    return 0;
+  }
+  return Math.round((minutosHechos / objetivo) * 100);
+}
+
+// Minutos que faltan para cumplir el objetivo (spec 002, RF-4):
+// el objetivo menos los minutos hechos, con suelo 0. Al superarlo
+// devuelve 0, nunca un negativo (CL-4).
+function minutosRestantes(minutosHechos, objetivo) {
+  return Math.max(0, objetivo - minutosHechos);
+}
+
+// ¿El objetivo semanal está cumplido? (spec 002, RF-5) Usa >=, así
+// que igualar el objetivo cuenta como cumplido (CL-3) y superarlo
+// también (CL-4). No muta nada: solo compara los números recibidos.
+function objetivoCumplido(minutosHechos, objetivo) {
+  return minutosHechos >= objetivo;
+}
+
+// Texto de progreso del objetivo semanal (spec 002, RF-4): el formato
+// exacto que se pinta en la tarjeta es "60 de 100 min · 60 %". Se apoya
+// en porcentajeDeProgreso para el porcentaje, que puede superar 100 al
+// pasarse del objetivo (CL-4); con 0 minutos sale "0 de X min · 0 %".
+function progresoTexto(minutosHechos, objetivo) {
+  const porcentaje = porcentajeDeProgreso(minutosHechos, objetivo);
+  return `${minutosHechos} de ${objetivo} min · ${porcentaje} %`;
+}
+
 /* ---------- Exportar solo para los tests ---------- */
 
 // En el navegador "module" no existe, así que esta parte se
@@ -201,5 +249,10 @@ if (typeof module !== "undefined") {
     nivelDeIntensidad,
     construirMapa,
     textoTooltip,
+    objetivoEsValido,
+    porcentajeDeProgreso,
+    minutosRestantes,
+    objetivoCumplido,
+    progresoTexto,
   };
 }
