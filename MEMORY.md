@@ -1,38 +1,42 @@
 # MEMORY.md — Diario de Estudio
-Memoria del proyecto entre sesiones. Breve (~50 líneas): resume o elimina lo que no
-aporte.
+Memoria del proyecto entre sesiones. Breve: resume o elimina lo que no aporte.
 
 ## Estado actual
 - App funcionando: sesiones, racha actual/mejor, total semanal (lun–dom), días del
   mes, mapa de calor y objetivo semanal. Datos en localStorage, derivados al vuelo.
   Estilo "cuaderno de estudio" (variables `:root` de styles.css).
-- Spec 001 `specs/001-heat-map/` **implementada** (29/12/2026): mapa de calor de
-  12 semanas. Commiteada y pusheada.
-- Spec 002 `specs/002-objetivo-semanal/` **implementada, verificada y APROBADA
-  por QA** (T1–T9, validación RF por RF del revisor, 30/12/2026): objetivo
-  semanal en la tarjeta "Esta semana" (progreso texto + barra, felicitación al
-  cumplir). Commiteada y pusheada en `main`.
+- Spec 001 `specs/001-heat-map/` **implementada** (29/12/2026): mapa de calor.
+- Spec 002 `specs/002-objetivo-semanal/` **implementada y verificada con r1 + r2**
+  (30/12/2026, Chrome DevTools): objetivo semanal en "Esta semana" (progreso +
+  barra, felicitación al cumplir) + accesibilidad (RNR-6/7/8).
 - Claves localStorage: `diarioDeEstudio.sesiones` y `diarioDeEstudio.objetivo`
   (entero 1–10080 min, opcional; ausente o corrupto → "sin objetivo" sin errores).
 - Constitución en `docs/constitution.md`. GitHub: javivi2000/diario-de-estudio
   (rama `main`, remoto SSH).
 
-## Decisiones de la spec 002 (plan.md, D1–D7, con su porqué)
-- D1. Lógica del objetivo en `logica.js` existente: reutiliza su guard CommonJS.
-- D2. Reutilizar `minutosDeEstaSemana()` de `app.js` sin moverlo: una sola definición.
-- D3. Edición con miniformulario en la tarjeta (no modal ni prompt): menos código.
-- D4. Barra `div` con ancho en % topado a 100 % visual: `<progress>` no estiliza bien.
-- D5. Actualización instantánea con `pintarTodo()`: recargar rompería RNR-2.
-- D6. Valor corrupto → "sin objetivo" silencioso: un error al arrancar molestaría.
-- D7. `try/catch` al leer/guardar: almacenamiento caído no rompe la app.
+## Decisiones de la spec 002 (plan.md)
+- r1 (D1–D7): lógica en `logica.js`; reutilizar `minutosDeEstaSemana()`;
+  miniformulario en la tarjeta; barra `div` con % topado a 100; `pintarTodo()`
+  al instante; valor corrupto → "sin objetivo" silencioso; `try/catch` al guardar.
+- D8. Regiones vivas con atributos ARIA estáticos en el HTML
+  (`aria-live="polite"` + `aria-atomic`, `role="alert"` en el error): ninguna
+  región paralela; conmutar `hidden` ya es la mutación que anuncia el lector.
+- D9. Helper único `actualizarAsociacionError()`: sincroniza `aria-invalid`/
+  `aria-describedby` del campo con la visibilidad de `objetivoError.hidden` tras
+  cada conmutación; a mano en los 4 puntos podría desincronizarse.
+- D10. Oscurecer solo `--barra-fondo` y `--barra-relleno`: con un ámbar único
+  los tres 3:1 son matemáticamente imposibles; `--mapa-*` queda fuera de alcance
+  (la spec 001 no se toca).
 
-## Verificación y equipo
-- Lógica: `node --test` desde la raíz → 18/18 verde (mapa + objetivo).
-- App: MCP de Chrome DevTools — flujo completo, recarga y cierre-apertura
-  (persistencia), valor corrupto → "sin objetivo", escritorio y móvil 375 px,
-  consola limpia.
-- Node.js v26.15.1 (LTS) global; PowerShell RemoteSigned. Sin package.json;
-  `.js` = CommonJS y `logica.js` tiene guard CommonJS.
+## Verificación (r2, CF-6)
+- Árbol de accesibilidad en los tres estados (progreso, error, felicitación):
+  los atributos aparecen y desaparecen en el momento correcto.
+- Contraste: tres pares ≥ 3:1. Medidos en navegador: 3.93:1 (relleno vs pista),
+  14.98:1 (relleno vs tarjeta), 3.81:1 (pista vs tarjeta). Colores:
+  `--barra-fondo: #8a8272`, `--barra-relleno: #451a03`.
+- El mapa de calor queda fuera de cambios de color (`--mapa-nivel3: #f0b429`).
+- `node --test` desde la raíz → 18/18 verde (r2 no toca lógica ni tests).
+- Node.js v26.15.1 (LTS); sin package.json; `.js` = CommonJS.
 
 ## Aprendizajes y errores a evitar
 - Fechas SIEMPRE locales: nada de `toISOString()` ni `new Date("AAAA-MM-DD")`
@@ -43,6 +47,5 @@ aporte.
 - La documentación puede desincronizarse; ante la duda, fidarse de `app.js`.
 
 ## Pendientes opcionales
-- Borrar las 14 sesiones de prueba "Racha de 15 dias" (ids
-  900000000201–900000000214) si el usuario ya no las quiere.
+- Borrar las sesiones de prueba «Racha de 15 dias» (ids 900000000201–900000000214).
 - Extraer la lógica de racha a `logica.js` con tests (hoy vive en `app.js`).

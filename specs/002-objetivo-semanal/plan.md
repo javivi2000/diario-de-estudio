@@ -1,7 +1,8 @@
 # Plan 002 — Objetivo semanal de estudio
 
-Spec: `specs/002-objetivo-semanal/spec.md` (Estado: aprobada, sin dudas abiertas).
-Estado: aprobada (30/12/2026).
+Spec: `specs/002-objetivo-semanal/spec.md` (r1 implementada; revisión r2 de
+accesibilidad aprobada por el usuario el 30/12/2026, sin dudas abiertas).
+Estado: aprobada (30/12/2026), incluida la revisión r2 (sección 8).
 
 Este plan describe el CÓMO respetando la constitución (`docs/constitution.md`):
 stack puro sin build, lógica separada del DOM, verificación con `node --test` +
@@ -262,3 +263,173 @@ antiguos → no suma (CL-8); vista móvil 375 px sin desbordes y consola limpia
 Siguiente fase del flujo sdd: **tareas** (`tasks.md`, máximo 20-30 min por
 tarea, en orden de dependencia). No se empieza a implementar sin aprobación
 explícita de este plan.
+
+---
+
+## 8. Revisión r2 — Accesibilidad (aprobada el 30/12/2026)
+
+La r1 (T1–T9) está implementada, verificada por QA y pusheada (HEAD 3a45916).
+Tras una auditoría de accesibilidad, el usuario aprobó la revisión r2 de la
+spec: RNR-6 (regiones vivas), RNR-7 (asociación del error al campo), RNR-8
+(contraste de la barra ≥ 3:1), CL-11 (móvil 375 px + nada solo por color) y
+CF-6 (cierre verificado con DevTools). Los RF no cambian.
+
+Alcance de r2: **ningún RF nuevo, ningún cambio en `logica.js` ni en
+`tests/`** (r2 es DOM y visual; `node --test` 18/18 queda como regresión en
+cada tarea), **el mapa de calor no se toca** (`--mapa-*` intactos) y no se
+propone persistencia nueva (queda pendiente de decisión del usuario).
+
+### 8.1 Archivos y responsabilidades (r2)
+
+| Archivo | Acción | Responsabilidad | Cobertura |
+|---|---|---|---|
+| `index.html` | modificar | Atributos ARIA estáticos en los tres mensajes dinámicos de la zona de objetivo: `aria-live="polite"` + `aria-atomic="true"` en `#objetivoProgreso` (línea 35) y `#objetivoFelicitacion` (línea 39); `role="alert"` en `#objetivoError` (línea 48). Nada más: los elementos conservan su `hidden`. | RNR-6 |
+| `app.js` | modificar | Asociación del campo `#campoObjetivo` al mensaje de error: `aria-invalid="true"` + `aria-describedby="objetivoError"` cuando el error se muestra; se eliminan ambos cuando se oculta (sección 8.3, decisión D9). | RNR-7 |
+| `styles.css` | modificar | Nuevos valores solo para `--barra-fondo` y `--barra-relleno` en `:root` (líneas 18–19), de modo que los tres pares de colores midan ≥ 3:1 contra la tarjeta blanca `--pagina: #ffffff` (sección 8.4, decisión D10). | RNR-8, CL-11 |
+
+No se crean archivos nuevos, no cambia el formato de los datos y no se
+añaden dependencias (RNR-5, constitución 1).
+
+### 8.2 RNR-6: cómo se anuncia (mecanismo concreto)
+
+Los tres elementos ya existen en el DOM desde el inicio, ocultos con
+`hidden`, y quien los conmuta es `pintarObjetivo()` (app.js líneas
+325–360) y el submit del formulario (líneas 550–566): escriben `textContent`
+y conmutan `hidden`. **La mutación que dispara el anuncio es exactamente
+esa**: la región pasa a visible con el texto ya escrito. Por tanto:
+
+- Atributos estáticos en `index.html`, sin JavaScript que los gestione:
+  - `p#objetivoProgreso` y `p#objetivoFelicitacion`:
+    `aria-live="polite" aria-atomic="true"` — son mensajes de estado; se
+    anuncian en la siguiente pausa, sin interrumpir lo que el usuario esté
+    leyendo.
+  - `p#objetivoError`: `role="alert"` — equivale a `aria-live="assertive"`
+    con `aria-atomic="true"`; al ser el error del formulario, se anuncia en
+    cuanto aparece.
+- No re-crear nodos, no añadir una región `#anuncios` paralela, no mover
+  textos: lo que ya funciona se queda como está (decisión D8).
+- El anuncio lo hace el lector de pantalla, no la app: sin sonidos ni
+  notificaciones del sistema (RF-5 y FA-3 siguen valiendo).
+
+### 8.3 RNR-7: dónde exacto se gestiona la asociación
+
+Hoy el error se conmuta en tres puntos de `app.js`:
+
+1. `pintarObjetivo()`, rama sin objetivo: `objetivoError.hidden = true`
+   (línea 336).
+2. Submit con valor inválido: `objetivoError.hidden = false` (línea 558).
+3. Submit con valor válido: `objetivoError.hidden = true` (línea 564).
+
+El plan añade **un único helper** en `app.js` (pseudocódigo; así el
+implementador no tiene que adivinar dónde se gestiona):
+
+```text
+actualizarAsociacionError():              # RNR-7, decisión D9
+  si objetivoError.hidden:               # el campo vuelve a su estado inicial
+    campoObjetivo.removeAttribute("aria-invalid")
+    campoObjetivo.removeAttribute("aria-describedby")
+  si no:                                 # el error está visible
+    campoObjetivo.setAttribute("aria-invalid", "true")
+    campoObjetivo.setAttribute("aria-describedby", "objetivoError")
+```
+
+Puntos de llamada (invariante: los atributos del campo reflejan siempre la
+visibilidad de `#objetivoError`):
+
+1. `pintarObjetivo()`, rama sin objetivo: después de `objetivoError.hidden
+   = true` y antes del `return`.
+2. `pintarObjetivo()`, al final de la rama con objetivo: allí no se toca el
+   error, y la sincronización garantiza el estado correcto aunque un error
+   anterior hubiera quedado visible al pintar.
+3. Submit, rama inválida: después de `objetivoError.hidden = false`, antes
+   del `return`.
+4. Submit, rama válida: después de `objetivoError.hidden = true` (antes de
+   `pintarTodo()`; la resincronización que hará `pintarObjetivo()` es
+   inocua y mantiene el invariante sin depender de su interior).
+
+`#objetivoError` existe en el DOM desde el inicio (oculto), así que
+`aria-describedby` apunta siempre a un elemento real (RNR-7).
+
+### 8.4 RNR-8: contraste medible de la barra
+
+Criterio medible (WCAG 1.4.11, nivel AA): los **tres pares** de colores con
+los colores finales miden **≥ 3:1**, medido con una herramienta de contraste
+(p. ej. la de Chrome DevTools):
+
+| Par | Hoy (falla) | Final |
+|---|---|---|
+| relleno vs pista | 1.54:1 | ≥ 3:1 |
+| relleno vs tarjeta blanca (`--pagina: #ffffff`) | 1.86:1 | ≥ 3:1 |
+| pista vs tarjeta blanca (`--pagina: #ffffff`) | 1.21:1 | ≥ 3:1 |
+
+El cambio se limita a los valores de `--barra-fondo` y `--barra-relleno` en
+`:root`. Paleta de referencia (orientación, **no obligatoria**; lo medible
+son los tres 3:1, no los colores concretos): relleno `#451a03` (ámbar muy
+oscuro, ≈ 15:1 contra la tarjeta) y pista `#8a8272` (gris cálido medio,
+≈ 3.8:1 contra la tarjeta y ≈ 3.9:1 contra ese relleno). Por qué el ámbar
+`#b45309` del mapa (nivel 4) no sirve como relleno único: exigir 3:1 pista
+vs tarjeta limita la pista a una luminosidad ≤ 0.30 y con `#b45309` el par
+relleno vs pista pediría ≥ 0.577 a la vez: imposibles juntos (RNR-8 de la
+spec).
+
+Se tocan **solo esas dos variables**. Quedan intactos: `--mapa-*` (el mapa
+conserva `--mapa-nivel3: #f0b429`, que hoy comparte la barra), `--borde`
+(el borde fino de lápiz de la pista no es ninguno de los tres pares),
+`--exito` y `--error`. Criterio cualitativo: se mantiene la estética
+"cuaderno" (papel cálido, tinta, ámbar).
+
+### 8.5 CL-11 y CF-6: verificación
+
+- **CL-11**: en la vista móvil (375 px) la barra oscurecida sigue visible y
+  proporcionada (no hay anchos fijos nuevos) y ningún mensaje depende solo
+  del color: el progreso se transmite también como texto con porcentaje
+  (RF-4), el error como texto asociado al campo (RNR-7) y la felicitación es
+  texto en español (RF-5).
+- **CF-6** (Chrome DevTools vía MCP), cinco comprobaciones:
+  1. Árbol de accesibilidad en los tres estados — progreso (fijar objetivo o
+     registrar sesión), error (valor inválido) y felicitación (sesión que
+     alcanza el objetivo): `#objetivoProgreso` y `#objetivoFelicitacion`
+     expuestos como regiones vivas `polite` con `aria-atomic`;
+     `#objetivoError` como `alert`; con el error visible, `#campoObjetivo`
+     muestra `invalid=true` y una descripción que apunta a `#objetivoError`;
+     con el error oculto, no aparece ninguno de los dos atributos.
+  2. Medición de los tres pares de contraste de la barra: ≥ 3:1.
+  3. El mapa de calor no cambia (mismos colores de celda que antes).
+  4. Vista 375 px sin desbordes ni scroll horizontal nuevo.
+  5. Consola limpia en todos los flujos.
+- **Regresión**: `node --test` 18/18 en cada tarea de r2 (no cambia ninguna
+  lógica; los tests existentes no se tocan).
+
+### 8.6 Decisiones nuevas (continuación de D1–D7)
+
+- **D8. Regiones vivas con atributos estáticos en el HTML** (sección 8.2),
+  en vez de re-crear nodos o de una región `#anuncios` paralela gestionada
+  desde JS. *Descartada:* la región paralela — duplicaría texto que ya
+  existe y obligaría a mantener dos sitios sincronizados; re-crear nodos —
+  innecesario: la conmutación de `hidden` con el texto ya escrito es la
+  mutación observable que anuncia el lector de pantalla (lo fija la spec,
+  RNR-6).
+- **D9. Un único helper `actualizarAsociacionError()` que sincroniza los
+  atributos del campo con la visibilidad del error** (sección 8.3), llamado
+  tras cada conmutación de `objetivoError.hidden`. *Descartada:* fijar los
+  atributos a mano en cada punto de conmutación — cuatro sitios que podrían
+  desincronizarse; gestionar solo en el submit — dejaría el campo asociado
+  tras un pintado sin error (la spec exige que al pintarse sin error se
+  eliminen). El helper lee el estado real (`hidden`) y siempre refleja la
+  verdad.
+- **D10. Oscurecer solo `--barra-fondo` y `--barra-relleno`** (sección 8.4),
+  en vez de reutilizar los ámbar del mapa o de tocar otras variables.
+  *Descartada:* `#b45309` como relleno único — los tres 3:1 son imposibles
+  juntos (limitación matemática documentada en la spec); tocar `--mapa-*` —
+  la spec 001 está fuera de alcance y el usuario autorizó el cambio solo en
+  la barra.
+
+### 8.7 Trazabilidad (r2)
+
+| Requisito | Parte del plan que lo cubre |
+|---|---|
+| RNR-6 (regiones vivas, WCAG 4.1.3 AA) | §8.2: atributos estáticos en `index.html` (D8) + conmutación `hidden`/`textContent` ya existente |
+| RNR-7 (asociación error ↔ campo) | §8.3: helper `actualizarAsociacionError()` y sus cuatro puntos de llamada (D9) |
+| RNR-8 (contraste ≥ 3:1, WCAG 1.4.11 AA) | §8.4: nuevos valores de `--barra-fondo`/`--barra-relleno` (D10); mapa intacto |
+| CL-11 (375 px + nada solo por color) | §8.5: verificación DevTools + textos existentes (RF-4, RF-5, RNR-7) |
+| CF-6 (cierre verificado con DevTools) | §8.5: las cinco comprobaciones + `node --test` 18/18 como regresión |

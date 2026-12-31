@@ -318,6 +318,23 @@ function pintarMes() {
   textoDiasMes.textContent = dias === 1 ? "día" : "días";
 }
 
+// Mantiene el campo de objetivo asociado al mensaje de error
+// (spec 002, RNR-7): si el error está visible, el campo se marca
+// como inválido y lo describe con aria-describedby; si está
+// oculto, se eliminan ambos atributos y el campo vuelve a su
+// estado inicial. Se llama después de cada cambio de
+// objetivoError.hidden, así los atributos reflejan siempre la
+// visibilidad real del error (decisión D9 del plan).
+function actualizarAsociacionError() {
+  if (objetivoError.hidden) {
+    campoObjetivo.removeAttribute("aria-invalid");
+    campoObjetivo.removeAttribute("aria-describedby");
+  } else {
+    campoObjetivo.setAttribute("aria-invalid", "true");
+    campoObjetivo.setAttribute("aria-describedby", "objetivoError");
+  }
+}
+
 // Objetivo semanal: pinta el progreso, la barra y los mensajes
 // (spec 002, T6). Los cálculos viven en logica.js; aquí solo se
 // leen sus resultados y se escriben en el DOM. La zona nunca se
@@ -334,6 +351,7 @@ function pintarObjetivo() {
     barraProgreso.hidden = true;
     objetivoFelicitacion.hidden = true;
     objetivoError.hidden = true;
+    actualizarAsociacionError();
     campoObjetivo.value = "";
     return;
   }
@@ -357,6 +375,10 @@ function pintarObjetivo() {
   // El campo de edición se rellena con el objetivo actual: se
   // puede cambiar (RF-2) pero no hay forma de borrarlo.
   campoObjetivo.value = objetivo;
+
+  // Aunque aquí no se toca el error, se sincroniza por si un
+  // error anterior hubiera quedado visible al pintar (RNR-7).
+  actualizarAsociacionError();
 }
 
 // Etiquetas de las filas del mapa, de lunes a domingo.
@@ -556,12 +578,14 @@ formularioObjetivo.addEventListener("submit", (evento) => {
     objetivoError.textContent =
       "El objetivo debe ser un número entero entre 1 y 10080 minutos.";
     objetivoError.hidden = false;
+    actualizarAsociacionError();
     return; // el objetivo anterior no se toca (RF-2)
   }
 
   objetivo = valor;
   guardarObjetivo(objetivo); // RF-3; si localStorage falla, sigue en memoria
   objetivoError.hidden = true;
+  actualizarAsociacionError();
   pintarTodo(); // progreso y mensajes al instante (RNR-2)
 });
 

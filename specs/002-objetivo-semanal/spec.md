@@ -1,6 +1,13 @@
 # Spec 002 — Objetivo semanal de estudio
 
-Estado: implementada
+Estado: implementada (r1 + r2)
+
+Revisión r2 (30/12/2026, aprobada por el usuario): tras la auditoría QA de
+accesibilidad se añaden RNR-6, RNR-7, RNR-8, CL-11 y CF-6; el resto de
+requisitos no cambia. La r2 está implementada y verificada con Chrome DevTools
+(tareas T10–T13). El usuario autorizó expresamente a oscurecer los colores de la
+barra de progreso fijados en T7; esa paleta deja de ser inamovible en ese
+punto. El mapa de calor de la spec 001 no se toca.
 
 ## Contexto y objetivo
 
@@ -145,6 +152,55 @@ Motivación: la meta visible convierte "esta semana he estudiado 90 min" en "voy
   cumplimiento) son lógica que se puede probar sin DOM, siguiendo la constitución.
 - RNR-5: Todo debe seguir funcionando abriendo la app con doble clic (`file://`),
   sin servidor y sin añadir dependencias.
+- RNR-6: Los tres mensajes dinámicos de la zona de objetivo (`#objetivoProgreso`,
+  `#objetivoFelicitacion` y `#objetivoError`) se anuncian a las tecnologías de
+  asistencia cuando cambian, sin que el usuario tenga que buscarlos (WCAG 4.1.3
+  "Status Messages", nivel AA):
+  - `#objetivoProgreso` y `#objetivoFelicitacion` llevan `aria-live="polite"` y
+    `aria-atomic="true"`: son mensajes de estado y se anuncian en la siguiente
+    pausa, sin interrumpir lo que el usuario esté leyendo.
+  - `#objetivoError` lleva `role="alert"` (equivale a `aria-live="assertive"` con
+    `aria-atomic="true"`): al ser el error del formulario de objetivo, se
+    anuncia en cuanto aparece.
+  - Los tres elementos existen en el DOM desde el inicio, ocultos con `hidden`;
+    al mostrarlos con su texto ya escrito, el cambio es observable como mutación
+    de la región viva y se anuncia.
+  - El anuncio lo hace el lector de pantalla, no la app: no suena nada ni se
+    envía notificación del sistema (siguen valiendo RF-5 y FA-3).
+  - Verificable inspeccionando los atributos en el árbol de accesibilidad de
+    Chrome DevTools y provocando cada cambio (fijar objetivo, guardar sesión,
+    valor inválido).
+- RNR-7: Con el mensaje de error del objetivo (`#objetivoError`) visible, el
+  campo `#campoObjetivo` queda asociado a él de forma programática (hoy ambos
+  atributos son null con el error mostrado):
+  - Al mostrar el error, el campo declara `aria-invalid="true"` y
+    `aria-describedby="objetivoError"`: el lector de pantalla lee el mensaje
+    como descripción del campo inválido.
+  - Al ocultar el error (valor válido guardado o pintado sin error), se
+    eliminan ambos atributos y el campo vuelve a su estado inicial.
+  - `#objetivoError` existe en el DOM desde el inicio (oculto), así que la
+    descripción apunta siempre a un elemento real.
+  - Verificable en el árbol de accesibilidad: con el error visible, el campo
+    expone `invalid=true` y una descripción que apunta a `#objetivoError`; con
+    el error oculto, no aparece ninguno de los dos.
+- RNR-8: La barra de progreso cumple el contraste no textual de WCAG 1.4.11
+  (nivel AA, mínimo 3:1) en sus tres pares de colores: relleno vs pista,
+  relleno vs tarjeta blanca y pista vs tarjeta blanca. Hoy los tres fallan
+  (1.54:1, 1.86:1 y 1.21:1) y se arreglan oscureciendo `--barra-fondo` y
+  `--barra-relleno`, cambio que el usuario autorizó expresamente:
+  - Criterio medible: los tres ratios ≥ 3:1 con los colores finales, medidos
+    con una herramienta de contraste (p. ej. la de Chrome DevTools).
+  - Criterio cualitativo: se mantiene la estética "cuaderno" del tema (papel
+    cálido, tinta, ámbar).
+  - Orientación de colores (no obligatoria): un ámbar muy oscuro como relleno
+    (p. ej. `#451a03`, ≈ 15:1 contra la tarjeta) y una pista gris cálida media
+    (p. ej. `#8a8272`, ≈ 3.8:1 contra la tarjeta y ≈ 3.9:1 contra ese relleno).
+    Nota: el ámbar `#b45309` del mapa (nivel 4) no sirve como relleno único:
+    exigir 3:1 pista vs tarjeta limita la pista a una luminosidad ≤ 0.30 y con
+    `#b45309` el par relleno vs pista pediría ≥ 0.577 a la vez: imposibles
+    juntos. Lo medible son los tres 3:1, no los colores concretos.
+  - El mapa de calor de la spec 001 (`--mapa-nivel3` comparte hoy `#f0b429` con
+    la barra) queda fuera de alcance: no se toca.
 
 ## Casos límite
 
@@ -172,6 +228,11 @@ Motivación: la meta visible convierte "esta semana he estudiado 90 min" en "voy
   pérdida del resto de datos.
 - CL-10: Objetivo muy grande (p. ej. el máximo permitido) o muy pequeño (1 min) →
   se muestra correctamente en la tarjeta y en móvil.
+- CL-11: Tras oscurecer los colores de la barra (RNR-8), la barra sigue visible
+  y proporcionada en la vista móvil (375 px), y ningún mensaje depende solo del
+  color: el progreso se transmite también como texto con porcentaje (RF-4), el
+  error como texto asociado al campo (RNR-7) y la felicitación es texto en
+  español.
 
 ## Fuera de alcance (esta versión)
 
@@ -201,6 +262,10 @@ Motivación: la meta visible convierte "esta semana he estudiado 90 min" en "voy
   documentada en `AGENTS.md` y `MEMORY.md`.
 - CF-5: La zona de objetivo y progreso es visible y legible en móvil (375 px) sin
   desbordes, y todo funciona abriendo la app con doble clic (`file://`).
+- CF-6: La revisión r2 queda verificada con Chrome DevTools: los atributos de
+  RNR-6 y RNR-7 aparecen y desaparecen en los momentos descritos, los tres pares
+  de la barra miden ≥ 3:1 (RNR-8), el mapa de calor no cambia y la consola
+  sigue limpia.
 
 ## Dudas abiertas
 

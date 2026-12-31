@@ -15,8 +15,8 @@
 
   /* Colores de la zona de objetivo semanal (spec 002): pista y
      relleno de la barra de progreso, éxito y error. */
-  --barra-fondo: #efe9da;   /* pista: papel un poco más oscuro */
-  --barra-relleno: #f0b429; /* relleno: ámbar cálido del resaltador */
+  --barra-fondo: #8a8272;   /* pista: gris cálido medio (≥ 3:1 vs tarjeta y relleno, RNR-8) */
+  --barra-relleno: #451a03; /* relleno: ámbar muy oscuro (≥ 3:1 vs pista y tarjeta, RNR-8) */
   --exito: #2e6e4e;         /* éxito: verde sobrio, como tinta verde */
   --error: #a63c2a;         /* error: ladrillo suave sobre papel */
 

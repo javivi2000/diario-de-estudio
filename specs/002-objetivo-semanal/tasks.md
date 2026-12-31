@@ -6,6 +6,11 @@ tests primero (rojo) y después el código (`node --test` en verde); en las
 visuales, verificación con el MCP de Chrome DevTools (escritorio y vista móvil
 375 px, consola limpia).
 
+Las tareas T1–T9 corresponden a la r1 (implementada y verificada). Las tareas
+T10–T14 corresponden a la revisión r2 de accesibilidad (sección 8 del plan):
+RNR-6, RNR-7 y RNR-8, con CL-11 y CF-6. r2 no toca `logica.js` ni `tests/`, así
+que `node --test` 18/18 es la regresión en cada tarea.
+
 - [x] **T1. Añadir `objetivoEsValido` a `logica.js` con sus tests.**
   Función pura que devuelve `true` solo para enteros entre 1 y 10080 inclusive;
   acepta strings y convierte, rechaza decimales, cero, negativos, fuera de rango
@@ -101,3 +106,80 @@ visuales, verificación con el MCP de Chrome DevTools (escritorio y vista móvil
   CF-1, CF-4.
   - Hecho cuando: `AGENTS.md` y `MEMORY.md` describen el objetivo semanal sin
     contradecir la spec y sin datos sensibles.
+
+---
+
+## Revisión r2 — Accesibilidad (sección 8 del plan)
+
+- [x] **T10. Atributos ARIA de las regiones vivas en `index.html`.**
+  Añadir `aria-live="polite"` y `aria-atomic="true"` a `p#objetivoProgreso`
+  (línea 35) y `p#objetivoFelicitacion` (línea 39), y `role="alert"` a
+  `p#objetivoError` (línea 48), según la sección 8.2 del plan (decisión D8).
+  Son atributos estáticos: ningún JavaScript los gestiona y los tres elementos
+  conservan su `hidden`. No se re-crean nodos, no se añade ninguna región
+  paralela y no se mueven textos.
+  RNR-6.
+  - Hecho cuando: el árbol de accesibilidad de Chrome DevTools expone los dos
+    mensajes como regiones vivas `polite` con `aria-atomic` y el error como
+    `alert` (se provocan los cambios: fijar objetivo, guardar sesión, valor
+    inválido); `node --test` 18/18 en verde (regresión; r2 no toca lógica) y
+    consola limpia.
+
+- [x] **T11. Asociación del error al campo en `app.js` (helper
+  `actualizarAsociacionError`).**
+  Helper único (sección 8.3 del plan, decisión D9): si `objetivoError.hidden`,
+  elimina `aria-invalid` y `aria-describedby` de `#campoObjetivo`; si el error
+  está visible, los pone (`aria-invalid="true"` y
+  `aria-describedby="objetivoError"`). Se llama en los cuatro puntos de
+  conmutación: rama sin objetivo de `pintarObjetivo()` (tras
+  `objetivoError.hidden = true`, antes del `return`), final de la rama con
+  objetivo de `pintarObjetivo()`, submit inválido (tras
+  `objetivoError.hidden = false`, antes del `return`) y submit válido (tras
+  `objetivoError.hidden = true`, antes de `pintarTodo()`). Invariante: los
+  atributos del campo reflejan siempre la visibilidad del error.
+  RNR-7.
+  - Hecho cuando: con el error visible, `#campoObjetivo` expone `invalid=true`
+    y una descripción que apunta a `#objetivoError` (árbol de accesibilidad de
+    Chrome DevTools); al ocultarse el error (valor válido guardado o pintado sin
+    error) desaparecen ambos atributos; `node --test` 18/18 y consola limpia.
+
+- [x] **T12. Contraste de la barra de progreso en `styles.css`.**
+  Nuevos valores solo para `--barra-fondo` y `--barra-relleno` en `:root`
+  (líneas 18–19), según la sección 8.4 del plan (decisión D10): los tres pares
+  de colores (relleno vs pista, relleno vs tarjeta blanca `--pagina: #ffffff` y
+  pista vs tarjeta blanca) deben medir ≥ 3:1 con una herramienta de contraste
+  (la de Chrome DevTools). Orientación de la spec, no obligatoria: relleno
+  `#451a03` (ámbar muy oscuro) y pista `#8a8272` (gris cálido medio); lo
+  medible son los tres 3:1, no los colores concretos. No se toca `--mapa-*`
+  (el mapa conserva `--mapa-nivel3: #f0b429`), `--borde`, `--exito` ni
+  `--error`; se mantiene la estética "cuaderno" (papel cálido, tinta, ámbar).
+  RNR-8, CL-11.
+  - Hecho cuando: los tres pares miden ≥ 3:1 en Chrome DevTools con los
+    colores finales; el mapa de calor conserva sus colores de celda;
+    `node --test` 18/18.
+
+- [x] **T13. Verificación final de r2 con Chrome DevTools.**
+  Las cinco comprobaciones de la sección 8.5 del plan: (1) árbol de
+  accesibilidad en los tres estados — progreso (fijar objetivo o registrar
+  sesión), error (valor inválido) y felicitación (sesión que alcanza el
+  objetivo) — con los atributos de RNR-6 y RNR-7 que aparecen y desaparecen en
+  el momento correcto; (2) los tres pares de contraste de la barra ≥ 3:1;
+  (3) el mapa de calor no cambia; (4) vista móvil 375 px sin desbordes ni
+  scroll horizontal nuevo y ningún mensaje que dependa solo del color (CL-11);
+  (5) consola limpia en todos los flujos. Flujo completo: fijar objetivo →
+  valor inválido → registrar una sesión que alcanza el objetivo. Marcar la
+  spec como implementada (r1 + r2).
+  CF-6, CL-11.
+  - Hecho cuando: CF-6 se cumple íntegro (atributos verificados, tres 3:1
+    medidos, mapa intacto, consola limpia) y `node --test` sigue 18/18.
+
+- [x] **T14. Documentación: `MEMORY.md`.**
+  Actualizar `MEMORY.md` (máximo ~50 líneas, resumiendo lo que ya no aporte):
+  spec 002 con la revisión r2 implementada y verificada; las decisiones D8–D10
+  y su porqué (atributos ARIA estáticos, helper único de asociación, oscurecer
+  solo las dos variables de la barra); cómo se verifica (árbol de accesibilidad
+  en los tres estados, tres pares ≥ 3:1, mapa de calor intacto); y que el mapa
+  de calor sigue fuera de cualquier cambio de colores. Sin datos sensibles.
+  CF-6.
+  - Hecho cuando: `MEMORY.md` describe la r2 sin contradecir la spec ni el plan
+    y `node --test` 18/18.
